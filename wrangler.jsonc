@@ -1,0 +1,94 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "makemy-blog",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+
+  // Admin app on the apex (makemy.blog, www.makemy.blog) and generated user
+  // sites on wildcard subdomains (*.itsmy.blog and *.makemy.blog).
+  // Both zones must be active on the Cloudflare account before `wrangler deploy`,
+  // with proxied wildcard DNS records (e.g. `*  AAAA  100::`).
+  "routes": [
+    { "pattern": "makemy.blog", "custom_domain": true },
+    { "pattern": "www.makemy.blog/*", "zone_name": "makemy.blog" },
+    { "pattern": "*.makemy.blog/*", "zone_name": "makemy.blog" },
+    { "pattern": "*.itsmy.blog/*", "zone_name": "itsmy.blog" }
+  ],
+
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  },
+
+  // Hourly re-crawl of `@url` imports + pruning of expired sessions / prompt logs
+  // (replaces Deno.cron + Deno KV `expireIn`).
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+
+  "vars": {
+    // Host that serves the admin UI (www.<apex> is accepted too).
+    "APEX_DOMAIN": "makemy.blog",
+    // Comma-separated domains whose subdomains are user sites; the first is canonical.
+    "SITE_DOMAINS": "itsmy.blog,makemy.blog",
+    // claude | gemini | groq | openai
+    "LLM_PROVIDER": "claude",
+    // replicate | imagen
+    "IMAGE_GEN_PROVIDER": "replicate"
+  },
+
+  // Create once with `npx wrangler d1 create makemy-blog`, then paste the
+  // returned database_id here and run `npm run db:migrate:remote`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "makemy-blog",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Create once with `npx wrangler r2 bucket create makemy-blog-sites`.
+  // Holds user reference images (users/...) and generated assets (sites/...).
+  "r2_buckets": [
+    { "binding": "SITE_BUCKET", "bucket_name": "makemy-blog-sites" }
+  ],
+
+  "env": {
+    // Local development (`npm run dev` = `wrangler dev --env local`). Routes are
+    // cleared so wrangler dev keeps the incoming Host header, which lets
+    // http://localhost:8787 serve the admin app and http://<site>.localhost:8787
+    // serve generated sites. Bindings are not inherited by environments, so they
+    // are repeated here (they point at the same local D1/R2 state).
+    "local": {
+      "routes": [],
+      "vars": {
+        "APEX_DOMAIN": "makemy.blog",
+        "SITE_DOMAINS": "itsmy.blog,makemy.blog",
+        "LLM_PROVIDER": "claude",
+        "IMAGE_GEN_PROVIDER": "replicate"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "makemy-blog",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        { "binding": "SITE_BUCKET", "bucket_name": "makemy-blog-sites" }
+      ]
+    }
+  }
+
+  // Secrets (never commit them): set with `npx wrangler secret put <NAME>`;
+  // locally put them in `.dev.vars` (see `.dev.vars.example`).
+  //   ANTHROPIC_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY,
+  //   REPLICATE_API_KEY, SAAS_DOMAINS_AUTH_TOKEN, SAAS_DOMAINS_API_KEY,
+  //   SAAS_DOMAINS_ACCOUNT_UUID, SAAS_DOMAINS_UPSTREAM_UUID
+}

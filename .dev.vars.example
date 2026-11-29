@@ -1,0 +1,18 @@
+# Local secrets for `npm run dev` (wrangler dev --env local).
+# Copy to `.dev.vars` (git-ignored) and fill in the keys you need.
+# Production: `npx wrangler secret put <NAME>` for each one.
+
+# LLM for site generation (match LLM_PROVIDER in wrangler.jsonc)
+ANTHROPIC_API_KEY=
+# GEMINI_API_KEY=
+# GROQ_API_KEY=
+# OPENAI_API_KEY=
+
+# Image generation (match IMAGE_GEN_PROVIDER: replicate -> REPLICATE_API_KEY, imagen -> GEMINI_API_KEY)
+REPLICATE_API_KEY=
+
+# Optional: SaaS Custom Domains integration
+# SAAS_DOMAINS_AUTH_TOKEN=
+# SAAS_DOMAINS_API_KEY=
+# SAAS_DOMAINS_ACCOUNT_UUID=
+# SAAS_DOMAINS_UPSTREAM_UUID=
