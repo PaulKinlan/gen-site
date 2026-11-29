@@ -1,0 +1,32 @@
+{
+  "name": "makemy-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "makemy.blog: describe a site in a prompt and it is generated on demand. Runs on Cloudflare Workers + D1 + R2.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev --env local",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run --outdir dist",
+    "db:migrate:local": "wrangler d1 migrations apply makemy-blog --local --env local",
+    "db:migrate:remote": "wrangler d1 migrations apply makemy-blog --remote",
+    "cf-typegen": "wrangler types --strict-vars=false",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "hono": "^4.13.17",
+    "random-words": "^2.0.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "~0.19.1",
+    "@cloudflare/workers-types": "^5.20261108.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.158.0"
+  }
+}

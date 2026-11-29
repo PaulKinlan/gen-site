@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify generated Worker types are up to date
+        run: npx wrangler types --strict-vars=false --check
+      - run: npm run typecheck
+      - run: npm test
+      - name: Wrangler deploy dry-run (bundle + config validation, no upload)
+        run: npx wrangler deploy --dry-run --outdir dist
