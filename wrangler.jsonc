@@ -47,7 +47,7 @@
     {
       "binding": "DB",
       "database_name": "makemy-blog",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "aafbcd11-fc90-4cbe-9501-8be0acdeb5c6",
       "migrations_dir": "migrations"
     }
   ],
@@ -76,7 +76,7 @@
         {
           "binding": "DB",
           "database_name": "makemy-blog",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "aafbcd11-fc90-4cbe-9501-8be0acdeb5c6",
           "migrations_dir": "migrations"
         }
       ],
